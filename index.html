@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiếng Anh">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>10 phút tiếng Anh</title>
+<style>
+/* VOICE: calm daily coach; short, friendly, no clutter.
+   IDEA: a stack of flashcards + a speaker's script card.
+   PICTURE: today's progress band, then the cards themselves (the tool is the picture).
+   COLOUR and TYPE: cool white / near-black, cobalt for English, highlighter yellow for the phrase to learn; system SF Pro (offline).
+   LAYOUT: one phone column, bottom tabs, safe-area aware. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f7,#111315);--panel:light-dark(#ffffff,#1b1e22);--ink:light-dark(#111418,#eef0f2);
+--mute:light-dark(#5d6670,#9aa3ad);--line:light-dark(#e4e7eb,#2c3137);--soft:light-dark(#eef0f3,#24282d);
+--blue:light-dark(#2448e6,#8aa2ff);--blueSoft:light-dark(#e8edff,#1f2a52);--mark:light-dark(#ffe066,#665300);--ok:light-dark(#1f8a4c,#5fd08a);--red:#e03131}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font:700 21px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;flex:1}
+.top h1 small{display:block;font:500 13px -apple-system,system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.timer{border:0;border-radius:999px;background:var(--ink);color:var(--panel);font:600 15px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:40px;padding:0 14px;display:flex;align-items:center;gap:6px}
+.timer.run{background:var(--blue);color:#fff}
+.timer.end{background:var(--ok);color:#fff}
+main{max-width:680px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
+.card{background:var(--panel);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.hero{background:var(--ink);color:var(--panel);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.hl{font-size:13px;opacity:.75}
+.big{font:700 40px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.big small{font-size:.5em;opacity:.6}
+.streak{text-align:right;font-size:13px;opacity:.85;line-height:1.2}
+.streak b{display:block;font:700 26px -apple-system,system-ui,sans-serif;opacity:1}
+.bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--panel) 22%,transparent);overflow:hidden;margin:12px 0 10px}
+.bar i{display:block;height:100%;background:#5fd08a;border-radius:4px;transition:width .3s}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--panel) 16%,transparent)}
+.viewing{display:flex;align-items:center;gap:10px;background:var(--blueSoft);color:var(--blue);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.viewing span{flex:1}
+.shead{display:flex;align-items:center;gap:10px;margin:22px 4px 6px}
+.shead h2{margin:0;font:700 18px/1.2 -apple-system,"SF Pro Display",system-ui,sans-serif;flex:1}
+.tip{margin:0 4px 10px;font-size:13.5px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:3px;background:var(--soft);border-radius:11px;padding:3px}
+.seg button{min-height:36px;border:0;border-radius:8px;background:none;font-weight:600;font-size:14px;color:var(--mute);padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* sentence card */
+.sc{background:var(--panel);border-radius:16px;padding:14px 16px;margin-bottom:10px;border:2px solid transparent;transition:border-color .2s}
+.sc.done{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.sh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);font-weight:600}
+.sh .no{font-variant-numeric:tabular-nums;color:var(--blue)}
+.sh .th{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en{font:500 20px/1.4 -apple-system,"SF Pro Display",system-ui,sans-serif;color:var(--ink);margin:8px 0 6px}
+.en mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.vi{margin:0 0 4px;color:var(--ink);opacity:.85;font-size:15.5px}
+.vi.prompt{font:600 18px/1.4 -apple-system,system-ui,sans-serif;opacity:1;margin:8px 0 6px}
+.note{margin:0;font-size:13.5px;color:var(--mute)}
+.note b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.b{min-height:40px;border:0;border-radius:11px;background:var(--soft);padding:0 13px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.b svg{width:18px;height:18px}
+.b.pri{background:var(--blue);color:#fff}
+.b.speaking{background:var(--blue);color:#fff}
+.b.chk{margin-left:auto}
+.b.chk[aria-pressed=true]{background:var(--ok);color:#fff}
+.reveal{width:100%;min-height:52px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--blue);font-weight:600;margin:6px 0 2px}
+/* presentation card */
+.pc{background:var(--panel);border-radius:18px;padding:16px 18px;margin-bottom:12px;border:2px solid transparent}
+.pc.done{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.ptag{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:var(--blueSoft);border-radius:999px;padding:3px 10px}
+.pc h3{margin:8px 0 2px;font:700 20px/1.25 -apple-system,"SF Pro Display",system-ui,sans-serif}
+.ctx{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.para{font:400 17.5px/1.65 -apple-system,"SF Pro Text",system-ui,sans-serif;margin:0}
+.para.vi{font-size:15.5px;line-height:1.6;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vocab{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.vocab button{border:1px solid var(--line);background:none;border-radius:10px;padding:6px 10px;text-align:left;font-size:13.5px;line-height:1.3;min-height:40px}
+.vocab button b{display:block;font-weight:600;color:var(--blue)}
+.status{text-align:center;padding:26px 12px;color:var(--mute)}
+.status b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.warn{background:light-dark(#fff4e6,#3b2a12);color:light-dark(#8a4b00,#ffc078);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{min-height:50px;border-radius:14px;border:0;padding:0 18px;font-weight:600;font-size:16px;flex:1}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.sec{background:var(--panel);color:var(--ink)}
+.btn.ok{background:var(--ok);color:#fff}
+/* history + settings */
+.hist{list-style:none;margin:0;padding:0}
+.hist li button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:12px 2px;border-top:1px solid var(--line);min-height:60px}
+.hist li:first-child button{border-top:0}
+.hd{width:44px;height:44px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1.05}
+.hd small{font-size:10.5px;font-weight:600;color:var(--mute)}
+.hd.fin{background:var(--ok);color:#fff}.hd.fin small{color:#fff;opacity:.85}
+.hm{display:flex;flex-direction:column;line-height:1.3}
+.hm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm small{color:var(--mute);font-size:13px}
+.hc{font-weight:700;font-variant-numeric:tabular-nums}
+.lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
+.lb:first-of-type{margin-top:4px}
+.field{width:100%;min-height:48px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:16px}
+select.field{-webkit-appearance:none;appearance:none}
+.help{font-size:13px;color:var(--mute);margin:6px 0 0}
+.card h2{margin:0 0 6px;font:700 17px -apple-system,system-ui,sans-serif}
+.row{display:flex;gap:8px;align-items:center}
+.row .field{flex:1}
+input[type=range]{width:100%;accent-color:var(--blue)}
+/* tabs + toast */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{flex:1;max-width:200px;min-height:54px;border:0;border-radius:14px;background:none;font-weight:600;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tab svg{width:21px;height:21px}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:7;background:var(--ink);color:var(--panel);border-radius:12px;padding:10px 16px;font-size:14px;width:max-content;max-width:calc(100vw - 24px);transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>10 phút tiếng Anh<small id="today"></small></h1>
+  <button class="timer" id="timer" aria-label="Đồng hồ 10 phút"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="timerIco"><path d="M8 5v14l11-7z"/></svg><span id="timerTxt">10:00</span></button>
+</header>
+
+<main>
+  <!-- HÔM NAY -->
+  <section id="v-hoc" class="view">
+    <div class="viewing" id="viewing" hidden><span id="viewTxt"></span><button class="b" id="backToday">Về hôm nay</button></div>
+    <div class="hero">
+      <div class="hrow">
+        <div><div class="hl" id="heroLbl">Bài hôm nay</div><div class="big"><span id="pDone">0</span><small>/<span id="pTot">12</span></small></div></div>
+        <div class="streak"><b id="streak">0</b>ngày liên tiếp</div>
+      </div>
+      <div class="bar"><i id="pBar" style="width:0"></i></div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <div id="state"></div>
+
+    <div id="lesson" hidden>
+      <div id="aiWarn"></div>
+      <div class="shead"><h2>Phần 1 · Câu đời thường</h2>
+        <div class="seg" id="mode" role="group" aria-label="Chế độ"><button type="button" data-m="hoc" aria-pressed="true">Học</button><button type="button" data-m="on" aria-pressed="false">Ôn</button></div>
+      </div>
+      <p class="tip" id="modeTip"></p>
+      <div id="dList"></div>
+
+      <div class="shead"><h2>Phần 2 · Thuyết trình cybersecurity</h2></div>
+      <p class="tip">Nghe cả đoạn 1 lần → bấm <b>Chậm</b> và đọc to theo (shadowing) → che bản dịch, tự nói lại ý chính bằng lời của bạn.</p>
+      <div id="pList"></div>
+
+      <div class="foot">
+        <button class="btn ok" id="finish" type="button">Hoàn thành buổi học</button>
+        <button class="btn sec" id="reroll" type="button">Đổi bộ khác</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LỊCH SỬ -->
+  <section id="v-lich-su" class="view" hidden>
+    <div class="card">
+      <h2>Lịch sử học</h2>
+      <p class="help" id="histSum"></p>
+      <ul class="hist" id="hist"></ul>
+    </div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section id="v-cai-dat" class="view" hidden>
+    <div class="card">
+      <h2>Giọng đọc</h2>
+      <label class="lb" for="voice">Giọng tiếng Anh</label>
+      <select class="field" id="voice"></select>
+      <label class="lb" for="slow">Tốc độ khi bấm “Chậm”: <span id="slowVal"></span></label>
+      <input type="range" id="slow" min="0.5" max="0.95" step="0.05">
+      <div class="acts"><button class="b pri" id="testVoice" type="button">Thử giọng</button></div>
+      <p class="help">Giọng đọc lấy từ iPhone. Muốn giọng hay hơn: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → English, tải giọng “Enhanced/Premium”.</p>
+    </div>
+
+    <div class="card">
+      <h2>Bài do AI soạn (tuỳ chọn)</h2>
+      <p class="help">Không có key: app dùng kho 200 câu và 24 đoạn thuyết trình có sẵn, chạy cả khi offline. Có key: mỗi ngày Claude soạn bài mới hoàn toàn, nếu lỗi hoặc mất mạng thì tự quay về kho có sẵn.</p>
+      <label class="lb">Nguồn bài</label>
+      <div class="seg" id="srcMode" role="group" aria-label="Nguồn bài"><button type="button" data-v="auto" aria-pressed="true">AI nếu có key</button><button type="button" data-v="bank" aria-pressed="false">Chỉ kho có sẵn</button></div>
+      <label class="lb">Trình độ (cho bài AI soạn)</label>
+      <div class="seg" id="level" role="group" aria-label="Trình độ" style="--n:3"><button type="button" data-v="basic" aria-pressed="false">Cơ bản</button><button type="button" data-v="mid" aria-pressed="true">Trung cấp</button><button type="button" data-v="adv" aria-pressed="false">Nâng cao</button></div>
+      <label class="lb" for="apiKey">Anthropic API key</label>
+      <div class="row"><input class="field" id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."><button class="b" id="showKey" type="button">Hiện</button></div>
+      <label class="lb" for="model">Model</label>
+      <select class="field" id="model">
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 (nhanh, rẻ)</option>
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (chất lượng cao hơn)</option>
+      </select>
+      <div class="acts"><button class="b pri" id="saveKey" type="button">Lưu &amp; kiểm tra key</button><button class="b" id="delKey" type="button">Xoá key</button></div>
+      <p class="help" id="keyMsg"></p>
+      <p class="help">Key chỉ lưu trên iPhone này và gửi thẳng tới api.anthropic.com khi tạo bài. Tạo key tại console.anthropic.com. Nên đặt giới hạn chi tiêu (spend limit) cho key.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-v="hoc" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Học</button>
+  <button class="tab" role="tab" data-v="lich-su" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Lịch sử</button>
+  <button class="tab" role="tab" data-v="cai-dat" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="bank.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const isoOf=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+const todayISO=()=>isoOf(new Date());
+const addDays=(iso,k)=>{const [y,m,d]=iso.split('-').map(Number);return isoOf(new Date(y,m-1,d+k));};
+const WD=['CN','T2','T3','T4','T5','T6','T7'];
+const dayName=iso=>{const [y,m,d]=iso.split('-').map(Number);return WD[new Date(y,m-1,d).getDay()]+', '+d+'/'+m+'/'+y;};
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0;};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+const ICO={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+ slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>'};
+
+/* ---------- storage (chỉ trên máy này) ---------- */
+const KEY='eng10.v1',KKEY='eng10.apikey';
+let S={days:{},seen:{d:{},p:{}},set:{mode:'auto',level:'mid',model:'claude-haiku-5-5',voice:'',slow:0.75}};
+let canStore=true;
+function load(){
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');
+    if(o&&typeof o==='object'){S.days=o.days&&typeof o.days==='object'?o.days:{};S.seen=o.seen&&o.seen.d?o.seen:{d:{},p:{}};S.set={...S.set,...(o.set||{})};}
+  }catch(e){canStore=false;}
+}
+function save(){
+  if(!canStore)return;
+  const keys=Object.keys(S.days).sort();while(keys.length>150)delete S.days[keys.shift()];
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Không lưu được tiến độ trên máy này');}
+}
+const getKey=()=>{try{return localStorage.getItem(KKEY)||''}catch(e){return ''}};
+
+/* ---------- chọn bài từ kho có sẵn ---------- */
+function flatDaily(){const out=[];Object.entries(BANK.daily).forEach(([th,arr],g)=>arr.forEach((x,i)=>out.push({id:g+'-'+i,theme:th,en:x[0],vi:x[1],phrase:x[2],note:x[3]})));return out;}
+function pickBank(seed){
+  const r=rng(seed),all=flatDaily(),sd=S.seen.d,sp=S.seen.p;
+  all.forEach(x=>x.s=(sd[x.id]||0)+r()*0.95);all.sort((a,b)=>a.s-b.s);
+  const out=[],per={};
+  for(const x of all){if(out.length>=10)break;if((per[x.theme]||0)>=3)continue;per[x.theme]=(per[x.theme]||0)+1;out.push(x);}
+  const order=[...new Set(out.map(x=>x.theme))];out.sort((a,b)=>order.indexOf(a.theme)-order.indexOf(b.theme));
+  const ps=BANK.pres.map((x,i)=>({...x,id:i,s:(sp[i]||0)+r()*0.95})).sort((a,b)=>a.s-b.s);
+  const pres=[];for(const x of ps){if(pres.length>=2)break;if(pres.length&&pres[0].topic===x.topic)continue;pres.push(x);}
+  out.forEach(x=>sd[x.id]=(sd[x.id]||0)+1);pres.forEach(x=>sp[x.id]=(sp[x.id]||0)+1);
+  return {src:'bank',daily:out.map(({theme,en,vi,phrase,note})=>({theme,en,vi,phrase,note})),
+    pres:pres.map(x=>({topic:x.topic,title:x.title,context:x.context,en:x.en,vi:x.vi,vocab:x.vocab.map(v=>({term:v[0],vi:v[1]}))}))};
+}
+
+/* ---------- AI soạn bài (Anthropic API, tuỳ chọn) ---------- */
+const THEMES=['morning routine at home','ordering at a coffee shop','small talk with colleagues','commuting and traffic','eating out with friends','shopping','phone calls and scheduling','weekend plans','health and exercise','family life','travel and hotels','asking for directions or help','work emails and messages','video calls','compliments and thanks','apologizing and politely declining','the weather','invitations and celebrations','feelings and everyday reactions','online shopping and deliveries'];
+const TOPICS=['Zero Trust architecture','SASE and secure remote access','next-generation firewalls','EDR/XDR endpoint protection','SIEM and SOC operations','email security and phishing defense','ransomware resilience and immutable backup','identity and MFA','privileged access management','OT/ICS security in factories','cloud security posture management','vulnerability management','data loss prevention','web application and API protection','network segmentation','security awareness training','incident response planning','data protection compliance','DDoS protection','secure SD-WAN','threat intelligence','securing hybrid work','email-based fraud and BEC','backup and disaster recovery testing'];
+const SCEN=['opening a first meeting with a bank CIO','explaining business value to a CFO','answering a technical objection from an IT manager','introducing a live demo','closing a workshop with clear next steps','training a reseller partner sales team','replying to "we already have a solution for that"','presenting a project proposal to a board','explaining a risk to a non-technical manager','kicking off a proof of concept with the customer team'];
+const LV={basic:'A2–B1 (short, simple sentences; very common words)',mid:'B1–B2 (natural everyday English, common idioms)',adv:'B2–C1 (natural, nuanced, idiomatic)'};
+function buildPrompt(seed){
+  const r=rng(seed),pick=(a,n)=>{const c=a.slice(),o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(r()*c.length),1)[0]);return o;};
+  const th=pick(THEMES,4),tp=pick(TOPICS,2),sc=pick(SCEN,2);
+  const recent=Object.keys(S.days).sort().slice(-5).flatMap(k=>(S.days[k].daily||[]).map(x=>x.en)).slice(-40);
+  const lvl=LV[S.set.level]||LV.mid;
+  return `You are an English coach for a Vietnamese presales manager who works in cybersecurity. Create today's 10-minute lesson.
+Learner level: ${lvl}.
+Return ONLY one JSON object, no markdown, with exactly this shape:
+{"daily":[{"theme":"","en":"","vi":"","phrase":"","note":""}],"pres":[{"topic":"","title":"","context":"","en":"","vi":"","vocab":[{"term":"","vi":""}]}]}
+Rules:
+- "daily": exactly 10 natural sentences people really say in daily life, spread over these situations: ${th.join('; ')}. Mix statements, questions and replies. 5–16 words each. Spoken, not textbook.
+- For each daily item: "theme" = short Vietnamese name of the situation; "vi" = natural Vietnamese meaning; "phrase" = the most useful chunk, copied EXACTLY from "en"; "note" = one short Vietnamese explanation of how to use that chunk (max 20 words).
+- "pres": exactly 2 spoken presentation paragraphs a presales engineer would say to customers in Vietnam, 90–130 words each, structure: hook → problem → solution → value / next step. Paragraph 1: ${tp[0]}, situation: ${sc[0]}. Paragraph 2: ${tp[1]}, situation: ${sc[1]}. Vendor-neutral: no brand or product names. Do NOT invent statistics, percentages or numbers.
+- For each pres: "topic" = short Vietnamese topic label; "title" = English title (max 8 words); "context" = one Vietnamese sentence describing the situation; "vi" = full natural Vietnamese translation; "vocab" = exactly 6 key terms or phrases from the paragraph with Vietnamese meanings.
+${recent.length?'- Do not repeat any of these recent sentences: '+recent.map(s=>JSON.stringify(s)).join(' | '):''}`;
+}
+const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+function cleanLesson(o){
+  const daily=(Array.isArray(o&&o.daily)?o.daily:[]).slice(0,12).map(x=>({theme:str(x&&x.theme,60),en:str(x&&x.en,300),vi:str(x&&x.vi,300),phrase:str(x&&x.phrase,120),note:str(x&&x.note,300)})).filter(x=>x.en);
+  const pres=(Array.isArray(o&&o.pres)?o.pres:[]).slice(0,3).map(x=>({topic:str(x&&x.topic,60),title:str(x&&x.title,120),context:str(x&&x.context,300),en:str(x&&x.en,2000),vi:str(x&&x.vi,2500),vocab:(Array.isArray(x&&x.vocab)?x.vocab:[]).slice(0,10).map(v=>({term:str(v&&v.term,80),vi:str(v&&v.vi,120)})).filter(v=>v.term)})).filter(x=>x.en);
+  if(daily.length<5||pres.length<1)throw {code:'bad_json',message:'AI trả về dữ liệu không đủ'};
+  return {daily,pres};
+}
+async function callAI(prompt,maxTokens,key){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),90000);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.set.model,max_tokens:maxTokens,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok){let msg='';try{const j=await res.json();msg=j&&j.error&&j.error.message||'';}catch(e){}throw {code:res.status,message:msg};}
+    const j=await res.json();return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  }catch(e){if(e&&e.name==='AbortError')throw {code:'timeout',message:'quá thời gian chờ'};if(e&&e.code)throw e;throw {code:'network',message:'không kết nối được'};}
+  finally{clearTimeout(timer);}
+}
+function aiErrText(e){
+  const c=e&&e.code;
+  if(c===401)return 'API key không đúng hoặc đã bị thu hồi';
+  if(c===403)return 'Key không có quyền dùng model này';
+  if(c===404)return 'Không tìm thấy model — thử đổi model trong Cài đặt';
+  if(c===429)return 'Vượt giới hạn tốc độ hoặc hết hạn mức chi tiêu';
+  if(c===529||c===503)return 'Dịch vụ AI đang quá tải';
+  if(c==='timeout')return 'AI phản hồi quá lâu';
+  if(c==='network')return 'Không có mạng hoặc không kết nối được';
+  if(c==='bad_json')return 'AI trả về dữ liệu không hợp lệ';
+  return 'Lỗi AI'+(c?' ('+c+')':'');
+}
+async function genAI(seed){
+  const text=await callAI(buildPrompt(seed),4500,getKey());
+  const i=text.indexOf('{'),j=text.lastIndexOf('}');
+  let o;try{o=JSON.parse(text.slice(i,j+1));}catch(e){throw {code:'bad_json'};}
+  return {src:'ai',...cleanLesson(o)};
+}
+
+/* ---------- tạo bài hôm nay ---------- */
+let viewDate=todayISO(),mode='hoc',busy=false;
+const shown=new Set();      // câu đã lật trong chế độ Ôn
+const showVi=new Set();     // đoạn thuyết trình đang mở bản dịch
+function newDay(l){return {...l,created:Date.now(),dD:l.daily.map(()=>false),dP:l.pres.map(()=>false),fin:false};}
+async function makeLesson(date,force){
+  if(busy)return;
+  const seed=hash(date)+(force?Date.now()%100000:0);
+  const wantAI=S.set.mode!=='bank'&&getKey(),wasFin=!!(S.days[date]&&S.days[date].fin);
+  if(wantAI&&navigator.onLine!==false){
+    busy=true;renderState('loading');
+    try{S.days[date]=newDay(await genAI(seed));}
+    catch(e){S.days[date]=newDay(pickBank(seed));S.days[date].aiErr=aiErrText(e);}
+    busy=false;
+  }else{
+    S.days[date]=newDay(pickBank(seed));
+    if(wantAI)S.days[date].aiErr='Đang offline';
+  }
+  if(wasFin)S.days[date].fin=true;   // đổi bộ khác sau khi đã học xong vẫn giữ chuỗi ngày
+  shown.clear();showVi.clear();save();render();
+}
+
+/* ---------- đọc mẫu (giọng của iPhone) ---------- */
+const synth=window.speechSynthesis;let voices=[],spkBtn=null;
+function loadVoices(){
+  if(!synth)return;voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang)||v.lang==='en');
+  const sel=$('#voice'),cur=S.set.voice;
+  const sorted=voices.slice().sort((a,b)=>(b.lang.includes('US')-a.lang.includes('US'))||a.name.localeCompare(b.name));
+  sel.innerHTML='<option value="">Tự động (English US)</option>'+sorted.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+  sel.value=sorted.some(v=>v.voiceURI===cur)?cur:'';
+}
+if(synth){loadVoices();synth.addEventListener?.('voiceschanged',loadVoices);}
+function setSpk(btn){if(spkBtn)spkBtn.classList.remove('speaking');spkBtn=btn;if(btn)btn.classList.add('speaking');}
+function say(text,slow,btn){
+  if(!synth){toast('Máy này không hỗ trợ đọc mẫu');return}
+  if(btn&&spkBtn===btn&&synth.speaking){synth.cancel();setSpk(null);return}
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
+  const v=voices.find(x=>x.voiceURI===S.set.voice)||voices.find(x=>/en[-_]US/i.test(x.lang));if(v)u.voice=v;
+  u.rate=slow?Number(S.set.slow)||0.75:1;
+  u.onend=u.onerror=()=>{if(spkBtn===btn)setSpk(null);};
+  setSpk(btn||null);synth.speak(u);
+}
+
+/* ---------- render ---------- */
+function hl(en,phrase){
+  const i=phrase?en.toLowerCase().indexOf(phrase.toLowerCase()):-1;
+  if(i<0)return esc(en);
+  return esc(en.slice(0,i))+'<mark>'+esc(en.slice(i,i+phrase.length))+'</mark>'+esc(en.slice(i+phrase.length));
+}
+const doneCount=d=>d?d.dD.filter(Boolean).length+d.dP.filter(Boolean).length:0;
+const studied=d=>!!d&&(d.fin||doneCount(d)>=d.dD.length+d.dP.length);
+function streak(){
+  let k=studied(S.days[todayISO()])?todayISO():addDays(todayISO(),-1),n=0;
+  while(studied(S.days[k])){n++;k=addDays(k,-1);}return n;
+}
+function renderState(kind){
+  const el=$('#state');
+  if(kind==='loading'){el.innerHTML='<div class="card status"><div class="spin"></div><b>Claude đang soạn bài hôm nay…</b>Thường mất 20–60 giây.</div>';$('#lesson').hidden=true;}
+  else el.innerHTML='';
+}
+function renderHero(d){
+  const tot=d?d.dD.length+d.dP.length:12,dn=doneCount(d);
+  $('#pDone').textContent=dn;$('#pTot').textContent=tot;$('#pBar').style.width=(tot?dn/tot*100:0).toFixed(1)+'%';
+  $('#streak').textContent=streak();
+  const isToday=viewDate===todayISO();
+  $('#heroLbl').textContent=isToday?'Bài hôm nay':'Bài ngày '+dayName(viewDate);
+  $('#viewing').hidden=isToday;$('#viewTxt').textContent='Đang xem lại bài '+dayName(viewDate);
+  const tags=[];if(d){tags.push(d.src==='ai'?'Claude soạn':'Kho có sẵn');if(d.fin)tags.push('Đã hoàn thành');}
+  $('#meta').innerHTML=tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+}
+function render(){
+  const d=S.days[viewDate];
+  renderHero(d);
+  if(!d||busy){if(!busy)renderState('');$('#lesson').hidden=true;return}
+  renderState('');$('#lesson').hidden=false;
+  $('#aiWarn').innerHTML=d.aiErr?`<div class="warn">Chưa tạo được bài bằng AI (${esc(d.aiErr)}), hôm nay dùng bài từ kho có sẵn.</div>`:'';
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  $('#modeTip').textContent=mode==='hoc'?'Nghe mẫu → đọc to theo 2 lần, chú ý cụm từ tô vàng. Thuộc rồi thì bấm “Đã thuộc”.':'Nhìn nghĩa tiếng Việt, tự nói câu tiếng Anh, rồi chạm để kiểm tra.';
+  $('#dList').innerHTML=d.daily.map((x,i)=>{
+    const rev=mode==='hoc'||shown.has(i);
+    const enBlock=rev?`<p class="en">${hl(x.en,x.phrase)}</p>`:'';
+    const viBlock=mode==='on'?`<p class="vi prompt">${esc(x.vi)}</p>`:`<p class="vi">${esc(x.vi)}</p>`;
+    const note=rev&&x.note?`<p class="note">${esc(x.note)}</p>`:'';
+    const acts=rev?`<button class="b" data-say="d${i}" type="button">${ICO.spk}Nghe</button><button class="b" data-slow="d${i}" type="button">${ICO.slow}Chậm</button>`:'';
+    return `<article class="sc${d.dD[i]?' done':''}"><div class="sh"><span class="no">${pad(i+1)}</span><span class="th">${esc(x.theme)}</span></div>
+      ${mode==='on'?viBlock+(rev?enBlock:`<button class="reveal" data-rev="${i}" type="button">Chạm để xem câu tiếng Anh</button>`):enBlock+viBlock}
+      ${note}<div class="acts">${acts}<button class="b chk" data-dd="${i}" aria-pressed="${!!d.dD[i]}" type="button">${d.dD[i]?'Đã thuộc ✓':'Đã thuộc'}</button></div></article>`;
+  }).join('');
+  $('#pList').innerHTML=d.pres.map((x,i)=>`<article class="pc${d.dP[i]?' done':''}">
+    <span class="ptag">${esc(x.topic||'Cybersecurity')}</span><h3>${esc(x.title)}</h3><p class="ctx">${esc(x.context)}</p>
+    <p class="para">${esc(x.en)}</p>
+    ${showVi.has(i)?`<p class="para vi">${esc(x.vi)}</p>`:''}
+    <div class="vocab">${x.vocab.map((v,k)=>`<button type="button" data-term="${i}-${k}"><b>${esc(v.term)}</b>${esc(v.vi)}</button>`).join('')}</div>
+    <div class="acts"><button class="b pri" data-say="p${i}" type="button">${ICO.spk}Nghe cả đoạn</button><button class="b" data-slow="p${i}" type="button">${ICO.slow}Chậm</button><button class="b" data-vi="${i}" type="button">${showVi.has(i)?'Ẩn bản dịch':'Bản dịch'}</button>
+    <button class="b chk" data-dp="${i}" aria-pressed="${!!d.dP[i]}" type="button">${d.dP[i]?'Đã luyện ✓':'Đã luyện'}</button></div></article>`).join('');
+  $('#finish').textContent=d.fin?'Đã hoàn thành ✓':'Hoàn thành buổi học';
+  $('#reroll').hidden=viewDate!==todayISO();
+}
+function renderHist(){
+  const keys=Object.keys(S.days).sort().reverse();
+  const nStudied=keys.filter(k=>studied(S.days[k])).length;
+  $('#histSum').textContent=keys.length?`Đã học ${nStudied} buổi · chuỗi hiện tại ${streak()} ngày`:'Chưa có buổi học nào.';
+  $('#hist').innerHTML=keys.slice(0,60).map(k=>{
+    const d=S.days[k],[y,m,dd]=k.split('-'),f=studied(d);
+    return `<li><button type="button" data-day="${k}"><span class="hd${f?' fin':''}">${Number(dd)}<small>Th${Number(m)}</small></span><span class="hm"><b>${esc((d.pres||[]).map(p=>p.title).join(' · ')||'Bài học')}</b><small>${dayName(k)} · ${d.src==='ai'?'Claude soạn':'Kho có sẵn'}</small></span><span class="hc">${doneCount(d)}/${d.dD.length+d.dP.length}</span></button></li>`;
+  }).join('');
+}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=S.days[viewDate];
+  if(b.dataset.say||b.dataset.slow){
+    const id=b.dataset.say||b.dataset.slow,i=Number(id.slice(1));
+    const text=id[0]==='d'?d.daily[i].en:d.pres[i].en;say(text,!!b.dataset.slow,b);return;
+  }
+  if(b.dataset.term){const [i,k]=b.dataset.term.split('-').map(Number);say(d.pres[i].vocab[k].term,true,null);return}
+  if(b.dataset.rev){shown.add(Number(b.dataset.rev));render();return}
+  if(b.dataset.vi){const i=Number(b.dataset.vi);showVi.has(i)?showVi.delete(i):showVi.add(i);render();return}
+  if(b.dataset.dd||b.dataset.dp){
+    const arr=b.dataset.dd?d.dD:d.dP,i=Number(b.dataset.dd||b.dataset.dp);arr[i]=!arr[i];
+    const all=doneCount(d)===d.dD.length+d.dP.length;
+    if(all&&!d.fin){d.fin=true;toast('Tuyệt vời! Bạn đã xong bài hôm nay.');}
+    save();render();return;
+  }
+  if(b.dataset.day){viewDate=b.dataset.day;shown.clear();showVi.clear();go('hoc');window.scrollTo(0,0);return}
+  if(b.dataset.m){mode=b.dataset.m;shown.clear();render();return}
+});
+$('#finish').addEventListener('click',()=>{const d=S.days[viewDate];if(!d)return;d.fin=true;save();render();toast('Đã ghi nhận buổi học. Chuỗi: '+streak()+' ngày');});
+let rerollArm=0;
+$('#reroll').addEventListener('click',()=>{
+  if(Date.now()-rerollArm>4000){rerollArm=Date.now();$('#reroll').textContent='Bấm lần nữa để đổi';setTimeout(()=>{$('#reroll').textContent='Đổi bộ khác'},4000);return}
+  rerollArm=0;$('#reroll').textContent='Đổi bộ khác';makeLesson(todayISO(),true);window.scrollTo(0,0);
+});
+$('#backToday').addEventListener('click',()=>{viewDate=todayISO();shown.clear();showVi.clear();ensureToday();window.scrollTo(0,0);});
+
+/* đồng hồ 10 phút */
+let left=600,tick=null;
+function drawTimer(){const t=$('#timer');$('#timerTxt').textContent=left<=0?'Xong 10 phút':pad(Math.floor(left/60))+':'+pad(left%60);
+  t.classList.toggle('run',!!tick);t.classList.toggle('end',left<=0);
+  $('#timerIco').innerHTML=tick?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':left<=0?'<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>':'<path d="M8 5v14l11-7z"/>';}
+$('#timer').addEventListener('click',()=>{
+  if(left<=0){left=600;drawTimer();return}
+  if(tick){clearInterval(tick);tick=null;}
+  else tick=setInterval(()=>{left--;if(left<=0){clearInterval(tick);tick=null;toast('Đủ 10 phút rồi! Bấm “Hoàn thành buổi học” nếu bạn đã xong.');}drawTimer();},1000);
+  drawTimer();
+});
+
+/* cài đặt */
+function seg(id,key){
+  const set=v=>{S.set[key]=v;document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));};
+  $('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);save();}});
+  set(S.set[key]);
+}
+function initSettings(){
+  seg('srcMode','mode');seg('level','level');
+  $('#model').value=S.set.model;$('#model').addEventListener('change',()=>{S.set.model=$('#model').value;save();});
+  $('#voice').addEventListener('change',()=>{S.set.voice=$('#voice').value;save();});
+  const sl=$('#slow');sl.value=S.set.slow;$('#slowVal').textContent=Number(S.set.slow).toFixed(2)+'×';
+  sl.addEventListener('input',()=>{S.set.slow=Number(sl.value);$('#slowVal').textContent=S.set.slow.toFixed(2)+'×';save();});
+  $('#testVoice').addEventListener('click',e=>say("Hi! Let's practice English for ten minutes today.",false,e.currentTarget));
+  $('#apiKey').value=getKey();
+  $('#showKey').addEventListener('click',()=>{const k=$('#apiKey');k.type=k.type==='password'?'text':'password';$('#showKey').textContent=k.type==='password'?'Hiện':'Ẩn';});
+  $('#saveKey').addEventListener('click',async()=>{
+    const k=$('#apiKey').value.trim(),m=$('#keyMsg');
+    if(!k){m.textContent='Nhập key trước.';return}
+    try{localStorage.setItem(KKEY,k);}catch(e){m.textContent='Không lưu được key trên máy này.';return}
+    m.textContent='Đang kiểm tra key…';
+    try{await callAI('Reply with the single word: OK',5,k);m.textContent='Key hoạt động. Từ ngày mai (hoặc khi bấm “Đổi bộ khác”), bài sẽ do Claude soạn.';}
+    catch(e){m.textContent='Đã lưu key nhưng kiểm tra thất bại: '+aiErrText(e)+'.';}
+  });
+  $('#delKey').addEventListener('click',()=>{try{localStorage.removeItem(KKEY);}catch(e){}$('#apiKey').value='';$('#keyMsg').textContent='Đã xoá key. App dùng kho có sẵn.';});
+}
+
+/* tabs */
+function go(v){
+  if(!['hoc','lich-su','cai-dat'].includes(v))v='hoc';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+  if(v==='lich-su')renderHist();if(v==='hoc')render();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){go(t.dataset.v);window.scrollTo(0,0);}});
+
+function ensureToday(){
+  const t=todayISO();$('#today').textContent=dayName(t);
+  if(viewDate!==t&&!S.days[viewDate])viewDate=t;
+  if(!S.days[t])makeLesson(t,false);else render();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S.days[todayISO()]){viewDate=todayISO();ensureToday();}});
+
+/* ---------- khởi động ---------- */
+load();initSettings();drawTimer();
+if(typeof BANK==='undefined'){$('#state').innerHTML='<div class="card status"><b>Thiếu file bank.js</b>Hãy upload đủ các file của app.</div>';}
+else ensureToday();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
